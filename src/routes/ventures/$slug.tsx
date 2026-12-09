@@ -5,7 +5,13 @@ import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PlaybookBlock } from "@/components/playbook-block";
-import { accentClass, getVenture, legacyVentureSlugs, ventures } from "@/data/ventures";
+import {
+  SOLUTIONS_AUDIT_INQUIRY_URL,
+  accentClass,
+  getVenture,
+  legacyVentureSlugs,
+  ventures,
+} from "@/data/ventures";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { listVentureSignups, toggleVentureSignup } from "@/lib/plans.functions";
 import { toast } from "sonner";
@@ -90,6 +96,11 @@ function VenturePage() {
               <Button onClick={() => void onJoin()} disabled={busy || isPending}>
                 {joined ? venture.cta.joinedLabel : venture.cta.label}
               </Button>
+              {slug === "think-tank-solutions" ? (
+                <Button asChild variant="secondary">
+                  <a href={SOLUTIONS_AUDIT_INQUIRY_URL}>Ask about an audit</a>
+                </Button>
+              ) : null}
               <Button asChild variant="secondary">
                 <Link to="/finn/app">Start with Finn instead</Link>
               </Button>

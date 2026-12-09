@@ -1,3 +1,5 @@
+export const SOLUTIONS_AUDIT_INQUIRY_URL = "https://thinktanksolutionsai.cloud/#connect";
+
 export type AccentKey =
   | "sage"
   | "steel"

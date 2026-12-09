@@ -6,23 +6,26 @@ import { PlanDocument } from "@/components/plan-document";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FinnMark } from "@/components/finn/flagship";
+import finnCss from "@/components/finn/finn.css?url";
 import { Textarea } from "@/components/ui/textarea";
-import { Progress } from "@/components/ui/progress";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { generatePlan } from "@/lib/plans.functions";
 import type { SavedPlan } from "@/lib/plan-types";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/finn/app")({ component: FinnApp });
+export const Route = createFileRoute("/finn/app")({
+  head: () => ({
+    meta: [{ title: "Build your local business plan | Foundry Finn" }],
+    links: [{ rel: "stylesheet", href: finnCss }],
+  }),
+  component: FinnApp,
+});
 
-const BUDGETS = [
-  "Under $500",
-  "$500–$2,000",
-  "$2,000–$5,000",
-  "$5,000–$10,000",
-  "$10,000+",
-];
+const STEPS = ["Your skill", "Your ZIP code", "Your budget"];
+
+const BUDGETS = ["Under $500", "$500–$2,000", "$2,000–$5,000", "$5,000–$10,000", "$10,000+"];
 
 const RESEARCH = [
   "Reading the zip code",
@@ -55,12 +58,11 @@ function FinnApp() {
 
   if (isPending) {
     return (
-      <PageShell>
-        <div className="mx-auto max-w-lg px-4 py-24">
-          <div className="h-8 w-48 animate-pulse rounded-md bg-elevated" />
-          <div className="mt-6 h-40 animate-pulse rounded-2xl bg-surface" />
+      <FinnWorkspace>
+        <div className="ff-intake-shell" role="status">
+          Opening your workspace…
         </div>
-      </PageShell>
+      </FinnWorkspace>
     );
   }
   if (!user) return <RedirectToSignIn />;
@@ -77,8 +79,7 @@ function FinnApp() {
       setPhase("done");
       toast.success("Blueprint ready.");
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Finn could not finish the plan.";
+      const message = err instanceof Error ? err.message : "Finn could not finish the plan.";
       if (message === "Unauthorized") {
         setError("Sign in to generate a plan.");
       } else {
@@ -89,39 +90,65 @@ function FinnApp() {
     }
   }
 
-  const progress = ((step + (phase === "running" ? 1 : 0)) / 3) * 100;
+  if (phase === "done" && saved) {
+    return (
+      <PageShell>
+        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="font-display text-2xl">Blueprint · {saved.zip}</h1>
+              <p className="mt-1 text-sm text-muted">
+                Saved to your account. The 11-day launch starts now.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild>
+                <Link to="/launch">Open the launch sequence</Link>
+              </Button>
+              <Button asChild variant="secondary">
+                <Link to="/plans/$planId" params={{ planId: String(saved.id) }}>
+                  Keep this page
+                </Link>
+              </Button>
+            </div>
+          </div>
+          <PlanDocument plan={saved.plan} storageKey={`plan-${saved.id}`} allowDownload />
+        </div>
+      </PageShell>
+    );
+  }
 
   return (
-    <PageShell>
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-        {phase !== "done" ? (
-          <>
-            <p className="text-xs tracking-widest text-subtle uppercase">
-              Foundry Finn
-            </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-              Three questions. A local blueprint.
-            </h1>
-            <Progress value={phase === "running" ? 92 : progress} className="mt-6" />
-          </>
-        ) : null}
+    <FinnWorkspace>
+      <div className="ff-intake-shell">
+        <p className="ff-eyebrow">
+          <span /> Your local business plan
+        </p>
+        <h1>
+          A blueprint <em>for your block.</em>
+        </h1>
+        <ol aria-label="Plan setup" className="ff-step-track">
+          {STEPS.map((label, index) => (
+            <li key={label} aria-current={step === index ? "step" : undefined}>
+              {label}
+            </li>
+          ))}
+        </ol>
 
         {phase === "running" ? (
-          <div className="mt-12 rounded-2xl bg-surface p-8 shadow-hairline">
-            <Loader2 className="size-5 animate-spin text-accent" />
-            <p className="mt-4 font-display text-2xl font-semibold tracking-tight">
-              {RESEARCH[tick % RESEARCH.length]}
-            </p>
-            <p className="mt-3 text-sm text-muted">
-              Live web research for {zip}. This usually takes under a minute.
-              Stay on the page.
+          <div className="ff-intake-card" role="status">
+            <Loader2 className="animate-spin" aria-hidden="true" />
+            <h2 className="my-4 text-3xl">Building your blueprint</h2>
+            <p>{RESEARCH[tick % RESEARCH.length]}</p>
+            <p className="ff-intake-help mt-3 text-sm">
+              Keep this page open while Finn researches {zip}.
             </p>
           </div>
         ) : null}
 
         {phase === "intake" ? (
           <form
-            className="mt-10"
+            className="ff-intake-card"
             onSubmit={(e) => {
               e.preventDefault();
               if (step === 0 && skill.trim().length < 3) return;
@@ -132,7 +159,7 @@ function FinnApp() {
             }}
           >
             {error ? (
-              <p className="mb-6 rounded-lg border border-danger/40 bg-elevated px-4 py-3 text-sm text-fg">
+              <p className="ff-error" role="alert">
                 {error}
               </p>
             ) : null}
@@ -142,7 +169,7 @@ function FinnApp() {
                 <Label htmlFor="skill" className="text-base">
                   What are you good at — or interested in?
                 </Label>
-                <p className="mt-1 text-sm text-muted">
+                <p className="ff-intake-help mt-1 text-sm">
                   A trade, a craft, a service, a thing neighbors already ask you for.
                 </p>
                 <Textarea
@@ -161,7 +188,7 @@ function FinnApp() {
                 <Label htmlFor="zip" className="text-base">
                   What’s your zip code?
                 </Label>
-                <p className="mt-1 text-sm text-muted">
+                <p className="ff-intake-help mt-1 text-sm">
                   All research is local. Five digits. United States.
                 </p>
                 <Input
@@ -179,40 +206,37 @@ function FinnApp() {
             ) : null}
 
             {step === 2 ? (
-              <div>
-                <Label className="text-base">What’s your startup budget?</Label>
-                <p className="mt-1 text-sm text-muted">
+              <fieldset>
+                <legend>What’s your startup budget?</legend>
+                <p className="ff-intake-help mt-1 text-sm">
                   Finn will only recommend tools and moves that fit this number.
                 </p>
-                <div className="mt-4 grid gap-2">
+                <div className="ff-budget-options">
                   {BUDGETS.map((b) => (
                     <button
                       key={b}
                       type="button"
                       onClick={() => setBudget(b)}
-                      className={
-                        budget === b
-                          ? "rounded-xl bg-accent px-4 py-3 text-left text-sm font-medium text-accent-fg"
-                          : "rounded-xl bg-elevated px-4 py-3 text-left text-sm text-fg shadow-hairline hover:shadow-hairline-hover"
-                      }
+                      className="ff-budget"
+                      aria-pressed={budget === b}
                     >
                       {b}
                     </button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             ) : null}
 
-            <div className="mt-8 flex items-center justify-between">
-              <Button
+            <div className="mt-8 flex items-center justify-between gap-3">
+              <button
+                className="ff-button ff-button-outline"
                 type="button"
-                variant="ghost"
                 disabled={step === 0}
                 onClick={() => setStep((s) => Math.max(0, s - 1))}
               >
                 <ArrowLeft className="size-4" /> Back
-              </Button>
-              <Button type="submit">
+              </button>
+              <button className="ff-button ff-button-primary" type="submit">
                 {step < 2 ? (
                   <>
                     Continue <ArrowRight className="size-4" />
@@ -220,37 +244,29 @@ function FinnApp() {
                 ) : (
                   "Build the plan"
                 )}
-              </Button>
+              </button>
             </div>
           </form>
         ) : null}
-
-        {phase === "done" && saved ? (
-          <div>
-            <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-xs tracking-widest text-subtle uppercase">
-                  Blueprint · {saved.zip}
-                </p>
-                <p className="mt-1 text-sm text-muted">
-                  Saved to your account. The 11-day launch starts now.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button asChild>
-                  <Link to="/launch">Open the launch sequence</Link>
-                </Button>
-                <Button asChild variant="secondary">
-                  <Link to="/plans/$planId" params={{ planId: String(saved.id) }}>
-                    Keep this page
-                  </Link>
-                </Button>
-              </div>
-            </div>
-            <PlanDocument plan={saved.plan} storageKey={`plan-${saved.id}`} allowDownload />
-          </div>
-        ) : null}
       </div>
-    </PageShell>
+    </FinnWorkspace>
+  );
+}
+
+function FinnWorkspace({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="ff ff-workspace">
+      <header className="ff-workspace-nav">
+        <div className="ff-container ff-nav">
+          <Link to="/finn" aria-label="Foundry Finn home">
+            <FinnMark />
+          </Link>
+          <Link to="/dashboard" className="ff-text-link">
+            My account
+          </Link>
+        </div>
+      </header>
+      <main>{children}</main>
+    </div>
   );
 }

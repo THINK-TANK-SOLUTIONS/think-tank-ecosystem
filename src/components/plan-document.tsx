@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckableSteps } from "@/components/checkable-steps";
 import { DoneWhen } from "@/components/step-list";
+import { SOLUTIONS_AUDIT_INQUIRY_URL } from "@/data/ventures";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
@@ -404,6 +405,12 @@ export function PlanDocument({
           </ol>
         </Section>
       ) : null}
+
+      <div className="mt-6 border-t border-border pt-6">
+        <Button asChild variant="secondary">
+          <a href={SOLUTIONS_AUDIT_INQUIRY_URL}>Ask Think Tank Solutions AI about an audit</a>
+        </Button>
+      </div>
     </article>
   );
 }
