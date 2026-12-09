@@ -6,6 +6,8 @@ import gzip
 import hashlib
 import json
 import subprocess
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -94,12 +96,21 @@ def deploy(root, link_parent):
     def upload(digest):
         if digest not in packed:
             raise RuntimeError("Firebase requested a preserved file. The release was stopped.")
-        request(
-            populated["uploadUrl"] + "/" + digest,
-            "POST",
-            packed[digest],
-            headers={**authorization, "Content-Type": "application/octet-stream"},
-        )
+        for delay in (1, 2, None):
+            try:
+                request(
+                    populated["uploadUrl"] + "/" + digest,
+                    "POST",
+                    packed[digest],
+                    headers={**authorization, "Content-Type": "application/octet-stream"},
+                )
+                return
+            except urllib.error.URLError as error:
+                if delay is None or (
+                    isinstance(error, urllib.error.HTTPError) and error.code not in (429, 500, 502, 503, 504)
+                ):
+                    raise
+                time.sleep(delay)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(upload, populated.get("uploadRequiredHashes", [])))
