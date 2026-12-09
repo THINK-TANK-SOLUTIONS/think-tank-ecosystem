@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
-import { PageShell } from "@/components/page-shell";
+import { Check, ArrowUpRight } from "lucide-react";
+import { FinnWorkspace, finnWorkspaceHead } from "@/components/finn/workspace";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { PlaybookBlock } from "@/components/playbook-block";
@@ -12,7 +12,10 @@ import { accentDot } from "@/data/ventures";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/launch")({ component: LaunchPage });
+export const Route = createFileRoute("/launch")({
+  head: () => finnWorkspaceHead("11-day launch checklist"),
+  component: LaunchPage,
+});
 
 function Playbook({
   current,
@@ -31,7 +34,7 @@ function Playbook({
   const already = drip?.doneDays.includes(current.day) ?? false;
 
   return (
-    <div>
+    <div className="ff-day-content">
       <PlaybookBlock
         storageKey={`drip-day-${current.day}`}
         kicker={`Day ${current.day}`}
@@ -60,9 +63,7 @@ function Playbook({
           params={{ slug: venture.slug }}
           className="mt-6 flex items-start gap-3 rounded-xl bg-elevated p-4"
         >
-          <span
-            className={cn("mt-1 size-2.5 shrink-0 rounded-full", accentDot[venture.accent])}
-          />
+          <span className={cn("mt-1 size-2.5 shrink-0 rounded-full", accentDot[venture.accent])} />
           <div>
             <p className="text-xs tracking-widest text-subtle uppercase">Today’s venture</p>
             <p className="mt-1 font-medium text-fg">{venture.name}</p>
@@ -98,7 +99,7 @@ function LaunchPage() {
   const { user, isPending } = useCurrentUserState();
   const [drip, setDrip] = useState<DripState | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
-  const [viewDay, setViewDay] = useState<number>(1);
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   useEffect(() => {
     if (isPending) return;
@@ -106,14 +107,20 @@ function LaunchPage() {
       setDrip(null);
       return;
     }
+    let active = true;
     void getDrip()
-      .then((d) => {
-        setDrip(d);
-        if (d) setViewDay(d.currentDay);
+      .then((state) => {
+        if (active) setDrip(state);
       })
-      .catch(() => setDrip(null));
+      .catch(() => {
+        if (active) setDrip(null);
+      });
+    return () => {
+      active = false;
+    };
   }, [user, isPending]);
 
+  const viewDay = selectedDay ?? drip?.currentDay ?? 1;
   const current = dripDays.find((d) => d.day === viewDay) ?? dripDays[0];
   const doneCount = drip?.doneDays.length ?? 0;
   const pct = (doneCount / 11) * 100;
@@ -125,7 +132,7 @@ function LaunchPage() {
       const next = await completeDripDay({ data: day });
       if (next) {
         setDrip(next);
-        setViewDay(next.currentDay);
+        setSelectedDay(null);
       }
       toast.success(day >= 11 ? "You’re live." : `Day ${day} done.`);
     } catch (err) {
@@ -136,15 +143,14 @@ function LaunchPage() {
   }
 
   return (
-    <PageShell>
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <p className="text-xs tracking-widest text-subtle uppercase">11-day launch</p>
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight">
-          Tick the step. Then mark the day.
-        </h1>
+    <FinnWorkspace>
+      <div className="ff-launch-shell">
+        <p className="ff-eyebrow">
+          <span /> 11-day launch checklist
+        </p>
+        <h1 className="ff-workspace-title">Put your plan to work.</h1>
         <p className="mt-3 text-sm text-muted">
-          Each day is a playbook: where to go, what to click, what to say, and
-          the line that means you’re finished. Open any day to read ahead.
+          Choose a day to see the steps, where to do them, and how to know you’re done.
         </p>
 
         {drip ? (
@@ -161,56 +167,65 @@ function LaunchPage() {
           </p>
         )}
 
-        <div className="mt-10">
-          {current ? (
-            <Playbook
-              current={current}
-              drip={drip ?? null}
-              isSequenceDay={isSequenceDay}
-              busy={busy}
-              onDone={(day) => void markDone(day)}
-            />
-          ) : null}
-        </div>
-
-        <ol className="mt-10 space-y-2">
-          {dripDays.map((d) => {
-            const done = drip?.doneDays.includes(d.day) ?? false;
-            const active = d.day === viewDay;
-            return (
-              <li key={d.day}>
-                <button
-                  type="button"
-                  onClick={() => setViewDay(d.day)}
-                  className={cn(
-                    "flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-3 text-left",
-                    active ? "bg-elevated shadow-hairline" : "hover:bg-surface",
-                  )}
-                >
-                  <span
+        <div className="ff-launch-grid">
+          <ol className="ff-day-list" aria-label="Launch days">
+            {dripDays.map((d) => {
+              const done = drip?.doneDays.includes(d.day) ?? false;
+              const active = d.day === viewDay;
+              return (
+                <li key={d.day}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDay(d.day);
+                      const content = document.getElementById("launch-day");
+                      content?.focus({ preventScroll: true });
+                      content?.scrollIntoView({ block: "nearest" });
+                    }}
+                    aria-current={active ? "step" : undefined}
+                    aria-controls="launch-day"
                     className={cn(
-                      "grid size-7 place-items-center rounded-full text-xs",
-                      done
-                        ? "bg-accent text-accent-fg"
-                        : "bg-surface text-subtle shadow-hairline",
+                      "flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-3 text-left",
+                      active ? "bg-elevated shadow-hairline" : "hover:bg-surface",
                     )}
                   >
-                    {done ? <Check className="size-3.5" /> : d.day}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={cn("block text-sm", done ? "text-muted" : "text-fg")}>
-                      {d.subject}
+                    <span
+                      className={cn(
+                        "grid size-7 place-items-center rounded-full text-xs",
+                        done
+                          ? "bg-accent text-accent-fg"
+                          : "bg-surface text-subtle shadow-hairline",
+                      )}
+                    >
+                      {done ? <Check className="size-3.5" /> : d.day}
                     </span>
-                    <span className="block text-xs text-subtle">
-                      {d.minutes} min · {d.physical ? "In person" : "Digital"}
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("block text-sm", done ? "text-muted" : "text-fg")}>
+                        {d.subject}
+                      </span>
+                      <span className="block text-xs text-subtle">
+                        {d.minutes} min · {d.physical ? "In person" : "Digital"}
+                      </span>
                     </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+                    <ArrowUpRight className="text-subtle" aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <div id="launch-day" className="ff-current-day" tabIndex={-1}>
+            {current ? (
+              <Playbook
+                current={current}
+                drip={drip ?? null}
+                isSequenceDay={isSequenceDay}
+                busy={busy}
+                onDone={(day) => void markDone(day)}
+              />
+            ) : null}
+          </div>
+        </div>
       </div>
-    </PageShell>
+    </FinnWorkspace>
   );
 }

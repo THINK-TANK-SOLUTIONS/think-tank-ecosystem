@@ -1,25 +1,19 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
-import { PageShell } from "@/components/page-shell";
+import { FinnWorkspace, finnWorkspaceHead } from "@/components/finn/workspace";
 import { PlanDocument } from "@/components/plan-document";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FinnMark } from "@/components/finn/flagship";
-import finnCss from "@/components/finn/finn.css?url";
 import { Textarea } from "@/components/ui/textarea";
-import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { generatePlan } from "@/lib/plans.functions";
 import type { SavedPlan } from "@/lib/plan-types";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/finn/app")({
-  head: () => ({
-    meta: [{ title: "Build your local business plan | Foundry Finn" }],
-    links: [{ rel: "stylesheet", href: finnCss }],
-  }),
+  head: () => finnWorkspaceHead("Build your local business plan"),
   component: FinnApp,
 });
 
@@ -65,7 +59,7 @@ function FinnApp() {
       </FinnWorkspace>
     );
   }
-  if (!user) return <RedirectToSignIn />;
+  if (!user) return <Navigate to="/login" search={{ next: "/finn/app" }} />;
 
   async function run() {
     setError(null);
@@ -92,11 +86,13 @@ function FinnApp() {
 
   if (phase === "done" && saved) {
     return (
-      <PageShell>
+      <FinnWorkspace>
         <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="font-display text-2xl">Blueprint · {saved.zip}</h1>
+              <p className="ff-eyebrow">
+                <span /> Report ready
+              </p>
               <p className="mt-1 text-sm text-muted">
                 Saved to your account. The 11-day launch starts now.
               </p>
@@ -114,7 +110,7 @@ function FinnApp() {
           </div>
           <PlanDocument plan={saved.plan} storageKey={`plan-${saved.id}`} allowDownload />
         </div>
-      </PageShell>
+      </FinnWorkspace>
     );
   }
 
@@ -250,23 +246,5 @@ function FinnApp() {
         ) : null}
       </div>
     </FinnWorkspace>
-  );
-}
-
-function FinnWorkspace({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="ff ff-workspace">
-      <header className="ff-workspace-nav">
-        <div className="ff-container ff-nav">
-          <Link to="/finn" aria-label="Foundry Finn home">
-            <FinnMark />
-          </Link>
-          <Link to="/dashboard" className="ff-text-link">
-            My account
-          </Link>
-        </div>
-      </header>
-      <main>{children}</main>
-    </div>
   );
 }

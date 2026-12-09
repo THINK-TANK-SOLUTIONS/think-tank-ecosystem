@@ -1,18 +1,26 @@
-import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { GROK_PROVIDERS, authClient, authEnabled, signIn } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { PageShell } from "@/components/page-shell";
+import { FinnWorkspace, finnWorkspaceHead } from "@/components/finn/workspace";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/login")({ component: Login });
+export const Route = createFileRoute("/login")({
+  head: () => finnWorkspaceHead("Sign in"),
+  validateSearch: (search: Record<string, unknown>): { next?: "/finn/app" } => ({
+    next: search.next === "/finn/app" ? ("/finn/app" as const) : undefined,
+  }),
+  component: Login,
+});
 
 function Login() {
   const { user, isPending } = useCurrentUserState();
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
+  const destination = next ?? "/dashboard";
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,7 +28,7 @@ function Login() {
   const [busy, setBusy] = useState(false);
 
   if (!isPending && user) {
-    return <Navigate to="/dashboard" />;
+    return <Navigate to={destination} />;
   }
 
   async function onEmail(e: FormEvent) {
@@ -39,7 +47,7 @@ function Login() {
         if (error) throw new Error(error.message ?? "Could not sign in.");
       }
       toast.success(mode === "up" ? "Welcome in." : "Signed in.");
-      await navigate({ to: "/dashboard" });
+      await navigate({ to: destination });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign-in failed.");
     } finally {
@@ -48,15 +56,18 @@ function Login() {
   }
 
   return (
-    <PageShell>
-      <div className="mx-auto grid min-h-[70vh] max-w-6xl place-items-center px-4 py-16 sm:px-6">
-        <div className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-hairline sm:p-8">
-          <p className="text-xs tracking-widest text-subtle uppercase">Think Tank</p>
+    <FinnWorkspace>
+      <div className="ff-login-layout">
+        <div className="ff-login-image" aria-hidden="true" />
+        <div className="ff-login-card">
+          <p className="ff-eyebrow">
+            <span /> Your Foundry Finn account
+          </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
-            {mode === "up" ? "Create an account" : "Sign in"}
+            {mode === "up" ? "Make it yours." : "Welcome to Finn."}
           </h1>
           <p className="mt-2 text-sm text-muted">
-            Save plans, run the 11-day launch, and join ventures. Finn is free.
+            Save your free business blueprint and come back to your launch checklist.
           </p>
 
           {authEnabled ? (
@@ -68,8 +79,8 @@ function Login() {
                   variant="secondary"
                   onClick={() =>
                     void signIn(p.providerId, {
-                      callbackURL: "/dashboard",
-                      errorCallbackURL: "/login",
+                      callbackURL: destination,
+                      errorCallbackURL: next ? "/login?next=%2Ffinn%2Fapp" : "/login",
                     })
                   }
                 >
@@ -137,13 +148,8 @@ function Login() {
               {mode === "up" ? "Sign in" : "Create an account"}
             </button>
           </p>
-          <p className="mt-4 text-center text-xs text-subtle">
-            <Link to="/" className="hover:text-fg">
-              Back to the ecosystem
-            </Link>
-          </p>
         </div>
       </div>
-    </PageShell>
+    </FinnWorkspace>
   );
 }

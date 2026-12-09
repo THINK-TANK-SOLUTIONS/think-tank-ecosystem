@@ -36,7 +36,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="scroll-mt-24 border-t border-border py-10">
+    <section id={"section-" + Number(kicker)} className="scroll-mt-8 border-t border-border py-10">
       <p className="text-xs tracking-widest text-subtle uppercase">{kicker}</p>
       <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">{title}</h2>
       <div className="mt-6 space-y-4 text-sm leading-relaxed text-muted">{children}</div>
@@ -75,8 +75,8 @@ export function PlanDocument({
   }
 
   return (
-    <article ref={report} className="mx-auto max-w-3xl">
-      <header className="pb-10">
+    <article ref={report} className="ff-report mx-auto max-w-3xl">
+      <header className="ff-report-heading">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="accent">{plan.niche}</Badge>
           <Badge>
@@ -85,9 +85,7 @@ export function PlanDocument({
             {plan.state ? `, ${plan.state}` : ""} {plan.zip}
           </Badge>
         </div>
-        <h1 className="mt-5 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-          {plan.title}
-        </h1>
+        <h1 className="ff-workspace-title mt-5">{plan.title}</h1>
         <p className="mt-4 text-lg text-muted">{plan.executiveSummary.headline}</p>
         {allowDownload ? (
           <div className="mt-5" data-report-controls>
@@ -99,12 +97,17 @@ export function PlanDocument({
         ) : null}
       </header>
 
-      <nav className="mb-4 flex gap-2 overflow-x-auto pb-2 text-xs text-subtle">
-        {SECTIONS.map((s) => (
-          <span key={s} className="shrink-0 rounded-full bg-elevated px-3 py-1">
-            {s}
-          </span>
-        ))}
+      <nav className="ff-report-contents" aria-label="Report sections" data-report-controls>
+        <p className="ff-eyebrow">
+          <span /> In this report
+        </p>
+        <ol>
+          {SECTIONS.map((section, index) => (
+            <li key={section}>
+              <a href={`#section-${index + 1}`}>{section}</a>
+            </li>
+          ))}
+        </ol>
       </nav>
 
       <Section kicker="01" title="Executive summary">
@@ -242,11 +245,7 @@ export function PlanDocument({
                     {d.minutes} min
                   </span>
                 ) : null}
-                {d.physical ? (
-                  <Badge variant="outline">In person</Badge>
-                ) : (
-                  <Badge>Digital</Badge>
-                )}
+                {d.physical ? <Badge variant="outline">In person</Badge> : <Badge>Digital</Badge>}
               </div>
               <p className="mt-2 font-medium text-fg">{d.action}</p>
               {d.where ? <p className="mt-1 text-xs text-subtle">{d.where}</p> : null}
@@ -295,9 +294,7 @@ export function PlanDocument({
           {plan.aiPlaybook.prompts.map((p) => (
             <li key={p.title} className="rounded-xl bg-elevated p-4">
               <p className="text-xs tracking-widest text-subtle uppercase">{p.title}</p>
-              <pre className="mt-2 font-sans text-sm whitespace-pre-wrap text-fg">
-                {p.prompt}
-              </pre>
+              <pre className="mt-2 font-sans text-sm whitespace-pre-wrap text-fg">{p.prompt}</pre>
             </li>
           ))}
         </ul>
@@ -359,16 +356,14 @@ export function PlanDocument({
       {plan.implementation.length ? (
         <Section kicker="12" title="Implementation playbooks">
           <p>
-            Click-by-click. Tick a step when it is true. Say the script out loud. Stop when
-            the done-when line is true.
+            Click-by-click. Tick a step when it is true. Say the script out loud. Stop when the
+            done-when line is true.
           </p>
           <ol className="space-y-4">
             {plan.implementation.map((book, i) => (
               <li key={book.title} className="rounded-2xl bg-surface p-5 shadow-hairline sm:p-6">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-accent">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                  <span className="font-display text-accent">{String(i + 1).padStart(2, "0")}</span>
                   {book.phase ? (
                     <span className="text-xs tracking-widest text-subtle uppercase">
                       {book.phase}
@@ -380,7 +375,11 @@ export function PlanDocument({
                       {book.minutes} min
                     </span>
                   ) : null}
-                  {book.physical ? <Badge variant="outline">In person</Badge> : <Badge>Digital</Badge>}
+                  {book.physical ? (
+                    <Badge variant="outline">In person</Badge>
+                  ) : (
+                    <Badge>Digital</Badge>
+                  )}
                 </div>
                 <h3 className="mt-3 font-display text-xl font-semibold text-fg">{book.title}</h3>
                 {book.why ? <p className="mt-2">{book.why}</p> : null}

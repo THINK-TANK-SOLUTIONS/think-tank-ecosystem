@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { PageShell } from "@/components/page-shell";
+import { FinnWorkspace, finnWorkspaceHead } from "@/components/finn/workspace";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PlaybookBlock } from "@/components/playbook-block";
@@ -12,7 +12,10 @@ import type { SavedPlan } from "@/lib/plan-types";
 import { getVenture } from "@/data/ventures";
 import { dripDays } from "@/data/drip";
 
-export const Route = createFileRoute("/dashboard")({ component: Dashboard });
+export const Route = createFileRoute("/dashboard")({
+  head: () => finnWorkspaceHead("My reports"),
+  component: Dashboard,
+});
 
 function Dashboard() {
   const { user, isPending } = useCurrentUserState();
@@ -40,11 +43,11 @@ function Dashboard() {
 
   if (isPending) {
     return (
-      <PageShell>
+      <FinnWorkspace>
         <div className="mx-auto max-w-6xl px-4 py-20">
           <div className="h-8 w-48 animate-pulse rounded-md bg-elevated" />
         </div>
-      </PageShell>
+      </FinnWorkspace>
     );
   }
   if (!user) return <RedirectToSignIn />;
@@ -52,12 +55,10 @@ function Dashboard() {
   const day = dripDays.find((d) => d.day === (drip?.currentDay ?? 1));
 
   return (
-    <PageShell>
+    <FinnWorkspace>
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <p className="text-xs tracking-widest text-subtle uppercase">Operator desk</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          {user.displayName ?? "Your shop"}
-        </h1>
+        <p className="text-xs tracking-widest text-subtle uppercase">Your Foundry Finn workspace</p>
+        <h1 className="ff-workspace-title">Your reports.</h1>
         <p className="mt-2 text-sm text-muted">
           Today’s playbook, the plans, and ventures you asked to hear about.
         </p>
@@ -85,8 +86,8 @@ function Dashboard() {
         ) : (
           <div className="mt-10 rounded-2xl bg-elevated p-6 shadow-hairline">
             <p className="text-sm text-muted">
-              Generate a plan and the 11-day sequence starts automatically. Or read the
-              sample blueprint first.
+              Generate a plan and the 11-day sequence starts automatically. Or read the sample
+              blueprint first.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button asChild size="sm">
@@ -139,13 +140,9 @@ function Dashboard() {
 
           <aside className="space-y-6 lg:col-span-5">
             <div className="rounded-2xl bg-surface p-6 shadow-hairline">
-              <p className="text-xs tracking-widest text-subtle uppercase">
-                Venture lists
-              </p>
+              <p className="text-xs tracking-widest text-subtle uppercase">Venture lists</p>
               {signups.length === 0 ? (
-                <p className="mt-3 text-sm text-muted">
-                  You haven’t joined a venture list yet.
-                </p>
+                <p className="mt-3 text-sm text-muted">You haven’t joined a venture list yet.</p>
               ) : (
                 <ul className="mt-3 space-y-2">
                   {signups.map((slug) => {
@@ -168,6 +165,6 @@ function Dashboard() {
           </aside>
         </div>
       </div>
-    </PageShell>
+    </FinnWorkspace>
   );
 }
