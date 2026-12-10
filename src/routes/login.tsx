@@ -1,6 +1,6 @@
 import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { GROK_PROVIDERS, authClient, authEnabled, signIn } from "@/lib/auth/client";
+import { GROK_PROVIDERS, authClient, authEnabled, signIn, socialSignInEnabled } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { FinnWorkspace, finnWorkspaceHead } from "@/components/finn/workspace";
 import { Button } from "@/components/ui/button";
@@ -70,33 +70,35 @@ function Login() {
             Save your free business blueprint and come back to your launch checklist.
           </p>
 
-          {authEnabled ? (
-            <div className="mt-6 grid gap-2">
-              {GROK_PROVIDERS.map((p) => (
-                <Button
-                  key={p.providerId}
-                  type="button"
-                  variant="secondary"
-                  onClick={() =>
-                    void signIn(p.providerId, {
-                      callbackURL: destination,
-                      errorCallbackURL: next ? "/login?next=%2Ffinn%2Fapp" : "/login",
-                    })
-                  }
-                >
-                  Continue with {p.label}
-                </Button>
-              ))}
-            </div>
-          ) : (
+          {authEnabled && socialSignInEnabled ? (
+            <>
+              <div className="mt-6 grid gap-2">
+                {GROK_PROVIDERS.map((p) => (
+                  <Button
+                    key={p.providerId}
+                    type="button"
+                    variant="secondary"
+                    onClick={() =>
+                      void signIn(p.providerId, {
+                        callbackURL: destination,
+                        errorCallbackURL: next ? "/login?next=%2Ffinn%2Fapp" : "/login",
+                      })
+                    }
+                  >
+                    Continue with {p.label}
+                  </Button>
+                ))}
+              </div>
+              <div className="my-6 flex items-center gap-3 text-xs text-subtle">
+                <span className="h-px flex-1 bg-border" />
+                or email
+                <span className="h-px flex-1 bg-border" />
+              </div>
+            </>
+          ) : null}
+          {!authEnabled ? (
             <p className="mt-6 text-sm text-muted">Sign-in is disabled.</p>
-          )}
-
-          <div className="my-6 flex items-center gap-3 text-xs text-subtle">
-            <span className="h-px flex-1 bg-border" />
-            or email
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          ) : null}
 
           <form onSubmit={(e) => void onEmail(e)} className="space-y-3">
             {mode === "up" ? (
