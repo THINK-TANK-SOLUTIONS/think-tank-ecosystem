@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { getSql } from "@/lib/db";
+import { samplePlan } from "@/data/sample-plan";
 import type { BusinessPlan, SavedPlan } from "@/lib/plan-types";
 
 const ZIP_RE = /^\d{5}$/;
@@ -340,7 +341,41 @@ async function callOpenAICompatible(baseUrl: string, user: string): Promise<stri
   return outputText((await res.json()) as Record<string, unknown>);
 }
 
+
+/** Deterministic, unmistakably labelled acceptance fixture. It can run only
+ * in a Vercel Preview deployment with the explicit preview-only flag enabled.
+ * Production always follows the live AI provider path below.
+ */
+function previewFixturePlan(skill: string, zip: string, budget: string): BusinessPlan {
+  const mark = (value: unknown): unknown => {
+    if (typeof value === "string") return `PREVIEW TEST FIXTURE ONLY — ${value}`;
+    if (Array.isArray(value)) return value.map(mark);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, mark(item)]));
+    }
+    return value;
+  };
+  const plan = mark(JSON.parse(JSON.stringify(samplePlan))) as BusinessPlan;
+  plan.title = `[PREVIEW TEST FIXTURE] ${skill} · ${zip}`;
+  plan.city = "Preview Test Environment";
+  plan.state = "TEST ONLY";
+  plan.zip = zip;
+  plan.niche = `TEST FIXTURE — ${skill}`;
+  plan.executiveSummary.headline = "Preview acceptance fixture. Not live market research and not for customer use.";
+  plan.executiveSummary.localMarketSize = `TEST FIXTURE ONLY. Skill: ${skill}. ZIP: ${zip}. Budget: ${budget}. No external AI or live research was called.`;
+  plan.executiveSummary.opportunity = "This report exists only to verify authentication, persistence, retrieval, and download in an isolated Preview deployment.";
+  plan.marketValidation.demographics = "TEST FIXTURE ONLY. No demographic or competitor data was retrieved.";
+  return plan;
+}
+
 async function callFinn(skill: string, zip: string, budget: string): Promise<BusinessPlan> {
+  if (
+    process.env.VERCEL_ENV === "preview" &&
+    process.env.FOUNDRY_FINN_TEST_MODE === "true"
+  ) {
+    return previewFixturePlan(skill, zip, budget);
+  }
+
   const apiKey = process.env.XAI_API_KEY;
   const baseUrl = process.env.AI_BASE_URL;
   if (!apiKey && !baseUrl) {
