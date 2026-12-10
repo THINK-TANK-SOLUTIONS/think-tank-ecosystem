@@ -23,7 +23,7 @@ export function FinnWorkspace({ children }: { children: ReactNode }) {
       </a>
       <header className="ff-workspace-nav">
         <div className="ff-container ff-nav">
-          <a href="https://thinktanksolutionsai.cloud/finn/" aria-label="Foundry Finn home">
+          <a href="/" aria-label="Foundry Finn home">
             <FinnMark />
           </a>
           <Link to="/finn/app" reloadDocument className="ff-button ff-button-primary">
