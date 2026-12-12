@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as LaunchRouteImport } from './routes/launch'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as FinnIndexRouteImport } from './routes/finn/index'
 import { Route as FinnAppRouteImport } from './routes/finn/app'
@@ -40,6 +42,16 @@ const LaunchRoute = LaunchRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToolsRoute = ToolsRouteImport.update({
@@ -88,6 +100,8 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/launch': typeof LaunchRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/finn/app': typeof FinnAppRoute
   '/plans/$planId': typeof PlansPlanIdRoute
@@ -102,6 +116,8 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/launch': typeof LaunchRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/finn/app': typeof FinnAppRoute
   '/plans/$planId': typeof PlansPlanIdRoute
@@ -117,6 +133,8 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/launch': typeof LaunchRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/finn/app': typeof FinnAppRoute
   '/plans/$planId': typeof PlansPlanIdRoute
@@ -133,6 +151,8 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/launch'
     | '/login'
+    | '/privacy'
+    | '/terms'
     | '/tools'
     | '/finn/app'
     | '/plans/$planId'
@@ -147,6 +167,8 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/launch'
     | '/login'
+    | '/privacy'
+    | '/terms'
     | '/tools'
     | '/finn/app'
     | '/plans/$planId'
@@ -161,6 +183,8 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/launch'
     | '/login'
+    | '/privacy'
+    | '/terms'
     | '/tools'
     | '/finn/app'
     | '/plans/$planId'
@@ -176,6 +200,8 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   LaunchRoute: typeof LaunchRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
   FinnAppRoute: typeof FinnAppRoute
   PlansPlanIdRoute: typeof PlansPlanIdRoute
@@ -214,6 +240,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tools': {
@@ -280,6 +320,8 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   LaunchRoute: LaunchRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
   FinnAppRoute: FinnAppRoute,
   PlansPlanIdRoute: PlansPlanIdRoute,
