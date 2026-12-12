@@ -52,6 +52,8 @@ export function FinnWorkspace({ children }: { children: ReactNode }) {
       </main>
       <footer className="ff-container ff-footer">
         <a href="https://thinktanksolutionsai.cloud/finn/guides/">Business guides</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
         <a href="https://thinktanksolutionsai.cloud/">Think Tank Solutions AI</a>
       </footer>
     </div>
