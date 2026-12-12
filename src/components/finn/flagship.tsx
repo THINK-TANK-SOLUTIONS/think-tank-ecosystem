@@ -214,6 +214,8 @@ export function FoundryFlagship({ home = "/finn/", engine = "", guides = false }
           <FinnMark />
         </a>
         {guides && <a href={home + "guides/"}>Explore the business guides</a>}
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
         <a href="https://thinktanksolutionsai.cloud/">
           Think Tank Solutions AI <ArrowUpRight aria-hidden="true" />
         </a>
