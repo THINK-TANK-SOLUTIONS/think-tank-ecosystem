@@ -212,4 +212,4 @@ export async function signOut(redirectTo = "/"): Promise<void> {
 
 /** Disable brokered social buttons on Vercel Preview, where the broker's
  * dedicated preview client only accepts grok-sandbox.com callbacks. */
-export const socialSignInEnabled = import.meta.env.VITE_SOCIAL_SIGNIN_ENABLED !== "false";
+export const socialSignInEnabled = import.meta.env.VITE_SOCIAL_SIGNIN_ENABLED === "true";

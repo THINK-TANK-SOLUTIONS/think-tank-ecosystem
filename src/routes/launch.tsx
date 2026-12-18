@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { PlaybookBlock } from "@/components/playbook-block";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { completeDripDay, getDrip, type DripState } from "@/lib/plans.functions";
+import { completeLaunchDay, getDrip, type DripState } from "@/lib/plans.functions";
 import { dripDays, dripVenture, type DripDay } from "@/data/drip";
 import { accentDot } from "@/data/ventures";
 import { toast } from "sonner";
@@ -129,7 +129,7 @@ function LaunchPage() {
   async function markDone(day: number) {
     setBusy(true);
     try {
-      const next = await completeDripDay({ data: day });
+      const next = await completeLaunchDay({ data: day });
       if (next) {
         setDrip(next);
         setSelectedDay(null);
