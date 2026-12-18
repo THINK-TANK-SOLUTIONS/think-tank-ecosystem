@@ -74,6 +74,7 @@ export type ImplementationPlaybook = {
 };
 
 export type BusinessPlan = {
+  sources?: Array<{title:string; url:string; claim:string; date:string}>;
   title: string;
   city: string;
   state: string;

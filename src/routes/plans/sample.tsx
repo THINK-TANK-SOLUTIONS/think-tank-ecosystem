@@ -18,8 +18,7 @@ function SamplePlanPage() {
           <div>
             <Badge variant="outline">Sample blueprint</Badge>
             <p className="mt-3 text-sm text-muted">
-              {SAMPLE_PLAN_META.skill} · {SAMPLE_PLAN_META.zip} · {SAMPLE_PLAN_META.budget}. Tick
-              the steps. This is the grain Finn writes for your zip.
+              {SAMPLE_PLAN_META.skill} · {SAMPLE_PLAN_META.zip} · {SAMPLE_PLAN_META.budget}. Illustrative example. Check prices and local details before relying on them.
             </p>
           </div>
           <div className="flex gap-2">

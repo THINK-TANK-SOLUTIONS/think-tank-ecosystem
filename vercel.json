@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"npm exec -- vite build && node scripts/copy-pglite-assets.mjs"}

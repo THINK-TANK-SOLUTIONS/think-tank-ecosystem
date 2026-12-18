@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { FinnWorkspace, finnWorkspaceHead } from "@/components/finn/workspace";
 import { PlanDocument } from "@/components/plan-document";
@@ -21,18 +21,6 @@ const STEPS = ["Your skill", "Your ZIP code", "Your budget"];
 
 const BUDGETS = ["Under $500", "$500–$2,000", "$2,000–$5,000", "$5,000–$10,000", "$10,000+"];
 
-const RESEARCH = [
-  "Reading the zip code",
-  "Mapping the city and county",
-  "Scanning live competitors",
-  "Checking local income and pricing",
-  "Finding groups and rooms you can walk into",
-  "Building the 10X channel model",
-  "Drafting brand direction",
-  "Sequencing the 14-day launch",
-  "Assembling the eleven sections",
-];
-
 function FinnApp() {
   const { user, isPending } = useCurrentUserState();
   const [step, setStep] = useState(0);
@@ -40,15 +28,8 @@ function FinnApp() {
   const [zip, setZip] = useState("");
   const [budget, setBudget] = useState("");
   const [phase, setPhase] = useState<"intake" | "running" | "done">("intake");
-  const [tick, setTick] = useState(0);
   const [saved, setSaved] = useState<SavedPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (phase !== "running") return;
-    const id = window.setInterval(() => setTick((t) => t + 1), 2200);
-    return () => window.clearInterval(id);
-  }, [phase]);
 
   if (isPending) {
     return (
@@ -64,7 +45,6 @@ function FinnApp() {
   async function run() {
     setError(null);
     setPhase("running");
-    setTick(0);
     try {
       const result = await generatePlan({
         data: { skill, zip, budget },
@@ -135,9 +115,9 @@ function FinnApp() {
           <div className="ff-intake-card" role="status">
             <Loader2 className="animate-spin" aria-hidden="true" />
             <h2 className="my-4 text-3xl">Building your blueprint</h2>
-            <p>{RESEARCH[tick % RESEARCH.length]}</p>
+            <p>Waiting for your plan for ZIP code {zip}.</p>
             <p className="ff-intake-help mt-3 text-sm">
-              Keep this page open while Finn researches {zip}.
+              Keep this page open. Finn checks the report for missing sections before saving it.
             </p>
           </div>
         ) : null}
@@ -205,7 +185,7 @@ function FinnApp() {
               <fieldset>
                 <legend>What’s your startup budget?</legend>
                 <p className="ff-intake-help mt-1 text-sm">
-                  Finn will only recommend tools and moves that fit this number.
+                  Choose a range so Finn can tailor your plan to what you can spend.
                 </p>
                 <div className="ff-budget-options">
                   {BUDGETS.map((b) => (

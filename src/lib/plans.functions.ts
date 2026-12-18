@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { getSql } from "@/lib/db";
+import { checkBlueprint, readSources } from "@/lib/check-blueprint";
 import { samplePlan } from "@/data/sample-plan";
 import type { BusinessPlan, SavedPlan } from "@/lib/plan-types";
 
@@ -61,6 +62,7 @@ function normalizePlan(raw: unknown, zip: string): BusinessPlan {
   const legal = (p.legal ?? {}) as Record<string, unknown>;
 
   return {
+    sources: readSources(p.sources),
     title: asString(p.title, "Local business blueprint"),
     city: asString(p.city, "your city"),
     state: asString(p.state, ""),
@@ -225,6 +227,7 @@ Use live web search. Ground EVERY claim in the user's ZIP code: city, county, st
 median household income, named local competitors (real businesses), real Facebook groups,
 real neighborhoods, real physical places (chambers, libraries, coffee shops, rec centers),
 and the REAL government URLs for that state (Secretary of State, licensing board, IRS EIN).
+Never ask a user to photograph a payment card, save card details, or put sensitive financial information into a prompt.
 If a fact cannot be verified, say so — never invent a competitor name or a fake URL.
 
 This plan must be executable by a tired person on a Tuesday. Vague advice is a failure.
@@ -235,6 +238,7 @@ steps are commands: "Open X. Click Y. Type Z." Never slogans. Never "consider" o
 Return ONLY a JSON object (no markdown) with this exact shape:
 {
   "title": string,
+  "sources": [{ "title": string, "url": string, "date": "YYYY-MM-DD", "claim": string }],
   "city": string,
   "state": string,
   "zip": string,
@@ -303,6 +307,7 @@ Return ONLY a JSON object (no markdown) with this exact shape:
 }
 
 Hard rules:
+- Return dated HTTPS sources actually consulted during this research. Identify precisely what each supports. Include a local reference for each local market claim. Date each entry with its retrieval date. List estimates explicitly as assumptions. Never fill gaps with invented details or citations. If research was unavailable, return sources as an empty list and indicate the missing research. Never use the published example as a substitute.
 - Exactly 3 pricing tiers calibrated to local income.
 - Exactly 10 organic channels. firstAction is the ONE thing to do today on that channel (named group, named setting, exact caption shape). No paid ads.
 - launchTimeline: 14 days. At least 5 physical:true. Each day has 3-5 steps, a minutes estimate, a where (URL or place), and doneWhen.
@@ -385,6 +390,7 @@ async function callFinn(skill: string, zip: string, budget: string): Promise<Bus
   const user = `Build the 11-section local business blueprint with specific implementation steps.
 Skill / interest: ${skill}
 ZIP code: ${zip}
+Today (UTC): ${new Date().toISOString().slice(0,10)}
 Startup budget: ${budget}
 
 Search the live web for this ZIP: city name, demographics, income, competing businesses in this niche, Facebook groups, chambers, typical local pricing, and the official state filing / licensing URLs. Then produce the JSON. A tired person should be able to execute each step without guessing. Every steps array is click-by-click.`;
@@ -490,6 +496,9 @@ export const generatePlan = createServerFn({ method: "POST" })
     }
 
     const plan = await callFinn(data.skill, data.zip, data.budget);
+    // Inspect new output before the first write. Legacy reads keep their existing schema.
+    const fixture = process.env.VERCEL_ENV === "preview" && process.env.FOUNDRY_FINN_TEST_MODE === "true";
+    checkBlueprint(plan, data.zip, fixture);
     const inserted = await sql<Record<string, unknown>>`
       INSERT INTO business_plans (user_id, skill, zip, budget, title, city, state, niche, plan_json)
       VALUES (

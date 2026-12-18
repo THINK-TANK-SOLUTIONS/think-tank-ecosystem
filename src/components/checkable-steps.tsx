@@ -44,6 +44,7 @@ export function CheckableSteps({
           <li key={`${i}-${step.slice(0, 24)}`}>
             <button
               type="button"
+              aria-pressed={on}
               onClick={() => toggle(i)}
               className={cn(
                 "flex min-h-11 w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors",

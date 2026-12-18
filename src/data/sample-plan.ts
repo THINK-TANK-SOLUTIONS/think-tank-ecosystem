@@ -197,9 +197,9 @@ export const samplePlan: BusinessPlan = {
       steps: [
         "Go to irs.gov, search ‘Apply for an Employer Identification Number (EIN) online,’ complete the Assistant (one owner, no employees). Save the letter.",
         "Walk into a local credit union or community bank with the EIN letter, the PA filing, and a photo ID.",
-        "Open a free business checking account. Photograph the debit card. Put it in the same folder.",
+        "Open a free business checking account. Record the account opening date without any card details.",
       ],
-      doneWhen: "the folder holds the EIN letter and a photo of the business debit card.",
+      doneWhen: "the folder holds the EIN letter and the account opening date.",
     },
     {
       day: 3,
@@ -520,9 +520,9 @@ export const samplePlan: BusinessPlan = {
       steps: [
         "IRS EIN Assistant.",
         "Walk into a credit union with the letter and ID.",
-        "Photograph the debit card.",
+        "Record the account opening date without any card details.",
       ],
-      doneWhen: "EIN letter and card photo exist.",
+      doneWhen: "The EIN letter is saved and the account opening date is recorded.",
     },
     {
       task: "Google Business Profile live",
@@ -631,7 +631,7 @@ export const samplePlan: BusinessPlan = {
         "I’m opening a local service business, one owner, no employees yet. I have the EIN confirmation and the state filing. I need a free business checking account and a debit card today.",
       tools: ["file.dos.pa.gov", "IRS EIN Assistant", "local credit union"],
       doneWhen:
-        "a folder holds the name search, domain receipt, PA confirmation, EIN letter, and a photo of the business debit card.",
+        "a folder holds the name search, domain receipt, PA confirmation, EIN letter, and the account opening date.",
     },
     {
       phase: "Google presence",

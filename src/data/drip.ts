@@ -29,12 +29,12 @@ export const dripDays: DripDay[] = [
       "Search the same name as a .com (or a clean .ai). If it is under $15, buy it. If not, take the .com of the geographic variant. Do not sit on five domains.",
       "File the entity: LLC articles of organization if you want a liability shield; a county DBA / trade name if the budget is under $500 and you are testing. Pay the fee. Save the confirmation PDF.",
       "Go to IRS.gov, search “Apply for an Employer Identification Number (EIN) online,” and complete the EIN Assistant (about 10 minutes, no employees, sole owner). Save the confirmation letter.",
-      "Walk into a local credit union or community bank with the EIN letter, the filing receipt, and a photo ID. Open a free business checking account. Photograph the debit card and put it in the same folder as the PDFs.",
+      "Walk into a local credit union or community bank with the EIN letter, the filing receipt, and a photo ID. Open a free business checking account. Record the account opening date without any card details.",
     ],
     script:
       "I’m opening a local service business, one owner, no employees yet. I have the EIN confirmation and the state filing. I need a free business checking account and a debit card today.",
     doneWhen:
-      "a folder (paper or Drive) holds the name search, domain receipt, filing confirmation, EIN letter, and a photo of the business debit card.",
+      "a folder (paper or Drive) holds the name search, domain receipt, filing confirmation, EIN letter, and the account opening date.",
     checklist: [
       "Name is free in the state and as a domain",
       "LLC or DBA filed",

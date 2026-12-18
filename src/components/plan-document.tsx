@@ -23,7 +23,7 @@ const SECTIONS = [
   "09 AI playbook",
   "10 Legal",
   "11 Next steps",
-  "12 Implementation",
+  "Implementation appendix",
 ];
 
 function Section({
@@ -102,7 +102,7 @@ export function PlanDocument({
           <span /> In this report
         </p>
         <ol>
-          {SECTIONS.map((section, index) => (
+          {SECTIONS.slice(0, plan.implementation.length ? 12 : 11).map((section, index) => (
             <li key={section}>
               <a href={`#section-${index + 1}`}>{section}</a>
             </li>
@@ -117,6 +117,18 @@ export function PlanDocument({
 
       <Section kicker="02" title="Local market validation">
         <p>{plan.marketValidation.demographics}</p>
+        {plan.sources?.length ? (
+          <div className="mt-4 rounded-xl bg-surface p-4">
+            <h3>Local research sources</h3>
+            <p>Review these references before relying on prices or local requirements.</p>
+            <ul className="mt-2 space-y-2">
+              {plan.sources.map((s,i)=><li key={i}>
+                <a className="underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
+                {" — "}{s.claim} ({s.date})
+              </li>)}
+            </ul>
+          </div>
+        ) : <p>Source dates are unavailable for this report. Verify local details before acting.</p>}
         <p className="text-fg">{plan.marketValidation.pricingGaps}</p>
         <ul className="mt-4 grid gap-3">
           {plan.marketValidation.competitors.map((c) => (
@@ -356,8 +368,7 @@ export function PlanDocument({
       {plan.implementation.length ? (
         <Section kicker="12" title="Implementation playbooks">
           <p>
-            Click-by-click. Tick a step when it is true. Say the script out loud. Stop when the
-            done-when line is true.
+            Check off each step as you finish it. Use the suggested scripts as a starting point.
           </p>
           <ol className="space-y-4">
             {plan.implementation.map((book, i) => (
